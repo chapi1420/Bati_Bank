@@ -80,9 +80,13 @@ class DefaultEstimatorAndWOE:
         Returns:
         pd.Series: Scaled series
         """
+        value_range = series.max() - series.min()
+        if value_range == 0:
+            # Every customer has the same value, so this component can't rank anyone
+            return pd.Series(0.0, index=series.index)
         if reverse:
-            return (series.max() - series) / (series.max() - series.min())
-        return (series - series.min()) / (series.max() - series.min())
+            return (series.max() - series) / value_range
+        return (series - series.min()) / value_range
 
     def assign_default_labels(self, threshold: float = 0.5) -> None:
         """
@@ -159,8 +163,11 @@ class DefaultEstimatorAndWOE:
             grouped['non_events'] = grouped['count'] - grouped['sum']
             grouped['events'] = grouped['sum']
             
-            grouped['dist_non_events'] = grouped['non_events'] / grouped['non_events'].sum()
-            grouped['dist_events'] = grouped['events'] / grouped['events'].sum()
+            # Add 0.5 to every bin (Laplace smoothing) so a bin with no events or no
+            # non-events gives a finite WOE instead of log(0) = infinity
+            n_bins = len(grouped)
+            grouped['dist_non_events'] = (grouped['non_events'] + 0.5) / (grouped['non_events'].sum() + 0.5 * n_bins)
+            grouped['dist_events'] = (grouped['events'] + 0.5) / (grouped['events'].sum() + 0.5 * n_bins)
             
             grouped['WOE'] = np.log(grouped['dist_non_events'] / grouped['dist_events'])
             grouped['IV'] = (grouped['dist_non_events'] - grouped['dist_events']) * grouped['WOE']
@@ -279,7 +286,7 @@ class DefaultEstimatorAndWOE:
 
 def main():
     estimator = DefaultEstimatorAndWOE(
-        data_path='C:\\Users\\nadew\\10x\\week6\\technical data\\data\\featured_data.csv',
+        data_path='data/featured_data.csv',
         target_column='FraudResult'
     )
     

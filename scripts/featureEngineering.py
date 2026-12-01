@@ -95,5 +95,5 @@ class FeatureEngineering:
         self.save_processed_data(output_path)
 
 if __name__ == "__main__":
-    feature_engineering = FeatureEngineering(data_path='C:\\Users\\nadew\\10x\\week6\\technical data\\data\\data.csv') 
+    feature_engineering = FeatureEngineering(data_path='data/data.csv') 
     feature_engineering.process(output_path='processed_data.csv')
