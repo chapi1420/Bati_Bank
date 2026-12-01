@@ -3,6 +3,10 @@ import pandas as pd
 import numpy as np
 import tempfile
 import os
+import sys
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+from scripts.default_estimator import DefaultEstimatorAndWOE
 
 class TestDefaultEstimatorAndWOE(unittest.TestCase):
     def setUp(self):
@@ -15,7 +19,7 @@ class TestDefaultEstimatorAndWOE(unittest.TestCase):
         n_samples = 100
         
         data = {
-            'CustomerId': range(1, n_samples + 1),
+            'CustomerId': np.random.randint(1, 21, n_samples),  # 20 customers, several transactions each
             'TransactionId': range(1, n_samples + 1),
             'TransactionStartTime': pd.date_range(start='2023-01-01', periods=n_samples),
             'Amount': np.random.uniform(100, 1000, n_samples),
